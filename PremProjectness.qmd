@@ -1,3 +1,30 @@
 ---
-title: "PremProjectness"
+title: "Home Advantage in the Premier League 2016-17 to 2025-26"
+author:"Luca Pepe"
+html:
+  
+library(dplyr)
+library(ggplot)
+
+#|Label:cleaning and preparing match results
+football <- read.csv("data/football_results_2016_2026", stringasfactors = FALSE)
+
+premier_league <- football |> 
+filter(country == "England", league == "Premier League")
+
+matches <- premier_league |>          filter(!is.na(home_goals),!is.na(away_goals)) |>
+mutate(result = case_when(
+home_goals > away_goals ~ "Home Win",
+home_goals == away_goals ~ "Draw",
+home_goals < away_goals ~ "Away Win"),
+result = factor(result,
+levels = c("Home Win", "Draw","Away Win")),
+total_goals = home_goals + away_goals)
+
+#descirbe how many matches remain after preparing the data 
+matches |> summarise(matches_analysed = n(), first_season = min(season), last_season = max(season))
+
+#stage 4 - Modelling and analysis
+##This project uses a more descriptive approach than a predictive model
+
 ---
