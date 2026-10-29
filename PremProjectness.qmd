@@ -1,17 +1,31 @@
 ---
 title: "Home Advantage in the Premier League 2016-17 to 2025-26"
-author:"Luca Pepe"
-html:
-  
-library(dplyr)
-library(ggplot)
 
-#|Label:cleaning and preparing match results
-football <- read.csv("data/football_results_2016_2026", stringasfactors = FALSE)
+author: "Luca Pepe"
+format: html
+---
+```{r}
+#| Label:cleaning and preparing match results
+
+library(dplyr)
+library(ggplot2)
+
+
+football <- read.csv("football_results_2016_2026.csv")
+
+#check structure and columns before analysis
+names(football)
+dim(football)
 
 premier_league <- football |> 
 filter(country == "England", league == "Premier League")
 
+#check for missing FT scores
+premier_league |>
+summarise(total_rows = n(),
+missing_home_goals = sum(is.na(home_goals)),
+missing_away_goals = sum(is.na(away_goals))
+)
 matches <- premier_league |>          filter(!is.na(home_goals),!is.na(away_goals)) |>
 mutate(result = case_when(
 home_goals > away_goals ~ "Home Win",
@@ -27,4 +41,4 @@ matches |> summarise(matches_analysed = n(), first_season = min(season), last_se
 #stage 4 - Modelling and analysis
 ##This project uses a more descriptive approach than a predictive model
 
----
+```
