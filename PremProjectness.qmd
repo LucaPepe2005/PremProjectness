@@ -4,16 +4,30 @@ title: "Home Advantage in the Premier League 2016-17 to 2025-26"
 author: "Luca Pepe"
 format: html
 ---
+# **1. Business Understanding**
+## **Question:**  
+*Across the English Premier League between the seasons 2016-17 to 2025-26, how frequently did the home team win, draw, or lose, and how did the home win rate change over time?*
+This is a focused investigation into one league, time period, and outcome: A specific match result. Stakeholders such as the football club, a league analyst, Bookmaker or even a supporter may find this useful as to understanding what they can expect from whether playing at home increases their likelihood of winning the game.
+
+For this report particularly, "Home advantage" is evalutated using the proportion of matches won by a premier league team on a season by season basis. This is a simple measurement which should be easily interpretted. It does not prove that playing at home is the cause for the team playing better, and the limitations of this question such as other factors like individual team strength, injuries, stadium size, fan culture will be evaluated to later in the project.
+
+A successful analysis will accurately find the proportions per season, visualise and handle any differences, and then explain any improvements or limitations of the evidence.
+# **2. Data Understanding**
+*This dataset contains football records from many different leagues and countries. It contains the following columns: Season, country, league, match, date, home and away teams, full time + half time goals for each side and a status field.
+
+Our analysis will only include rows where `country` is England and `League` is the Premier League. Our data covers 10 seasons from 2016 to 2026, each season containing 380 league matches, therefore 3800 matches total.
+
+To determine a match result, we only need the full time home and away goals as this is a focused question only requiring whoever scores more goals than the other team.
+
+Potential issues that will need to be filtered and cleaned include missing scores, incomplete records or matches which have been cancelled. Prior to any calculations, our code will check for this availabilty. Relying on the PRemier league subset can be useful, but it is important to bare in mind it does not guarantee every other field is error free.*
 ```{r}
-# stage 2: Data Understanding
 
 library(dplyr)
 library(ggplot2)
 
-
 football <- read.csv("football_results_2016_2026.csv")
+# check structure and columns before analysis
 
-#check structure and columns before analysis
 names(football)
 dim(football)
 
@@ -26,7 +40,10 @@ summarise(total_rows = n(),
 missing_home_goals = sum(is.na(home_goals)),
 missing_away_goals = sum(is.na(away_goals))
 )
-#Stage 3: data preperation
+```
+Our dataset is observational, meaning it records matches which took place rather than results from a specific controlled experiment, therefore, whilst the analysis can effectively describe patterns in reseults, we cannot isolate the effect of playing at home exactly.
+# Stage 3: data preperation
+```{r}
 matches <- premier_league |>          filter(!is.na(home_goals),!is.na(away_goals)) |>
 mutate(result = case_when(
 home_goals > away_goals ~ "Home Win",
@@ -35,12 +52,13 @@ home_goals < away_goals ~ "Away Win"),
 result = factor(result,
 levels = c("Home Win", "Draw","Away Win")),
 total_goals = home_goals + away_goals)
-
-#descirbe how many matches remain after preparing the data 
+```
+# descirbe how many matches remain after preparing the data 
+```{r}
 matches |> summarise(matches_analysed = n(), first_season = min(season), last_season = max(season))
 ```
 # stage 4: **Modelling and analysis**
-##This project uses a more descriptive approach than a predictive model, we will analyse by calulating the number of home + away wins and then draws in a season and divide each count by the number of matches
+## This project uses a more descriptive approach than a predictive model, we will analyse by calulating the number of home + away wins and then draws in a season and divide each count by the number of matches
 ```{r}
 #| label: calculate season results
 season_results <- matches |>
@@ -59,6 +77,11 @@ overall_results <- matches |>
   mutate(percentage = 100*matches/sum(matches))
 overall_results
 ```
+**Across the 3800 League matches in this dataset, the home team won 1696 matches (44.6%) whilst the away team won 1221 (32.1%) **
+##Now, did the home win rate change by season?
+```{r}
 
+
+```
 
 
