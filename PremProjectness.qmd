@@ -5,7 +5,7 @@ author: "Luca Pepe"
 format: html
 ---
 ```{r}
-#| Label:cleaning and preparing match results
+# stage 2: Data Understanding
 
 library(dplyr)
 library(ggplot2)
@@ -26,6 +26,7 @@ summarise(total_rows = n(),
 missing_home_goals = sum(is.na(home_goals)),
 missing_away_goals = sum(is.na(away_goals))
 )
+#Stage 3: data preperation
 matches <- premier_league |>          filter(!is.na(home_goals),!is.na(away_goals)) |>
 mutate(result = case_when(
 home_goals > away_goals ~ "Home Win",
@@ -37,8 +38,27 @@ total_goals = home_goals + away_goals)
 
 #descirbe how many matches remain after preparing the data 
 matches |> summarise(matches_analysed = n(), first_season = min(season), last_season = max(season))
-
-#stage 4 - Modelling and analysis
-##This project uses a more descriptive approach than a predictive model
-
 ```
+# stage 4: **Modelling and analysis**
+##This project uses a more descriptive approach than a predictive model, we will analyse by calulating the number of home + away wins and then draws in a season and divide each count by the number of matches
+```{r}
+#| label: calculate season results
+season_results <- matches |>
+  group_by(season, result) |>
+  summarise(matches = n(), .groups = "drop") |>
+  group_by(season) |>
+  mutate(season_total = sum(matches), percentage =  100*matches/season_total) |>
+  ungroup()
+season_results
+```
+## *overall results*
+```{r}
+#| label: calculate overall results
+overall_results <- matches |> 
+  count(result, name = "matches") |>
+  mutate(percentage = 100*matches/sum(matches))
+overall_results
+```
+
+
+
