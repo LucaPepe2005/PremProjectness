@@ -42,7 +42,12 @@ missing_away_goals = sum(is.na(away_goals))
 )
 ```
 Our dataset is observational, meaning it records matches which took place rather than results from a specific controlled experiment, therefore, whilst the analysis can effectively describe patterns in reseults, we cannot isolate the effect of playing at home exactly.
-# Stage 3: data preperation
+#  **3. Data Preparation**
+Our original dataset has multiple different leagues, and so our first step will be to filter just the EPL, preventing matches we are not interested in affecting our results.
+
+Now, rows without full time home or away scores are also exluded. Without either of these, it is not possible to accurately classify a match result. Our code then creates a `Result` Variable by comparing the two scores and a `total_goals` variable as a simple check into the score data.
+
+The result categories are kept in a consistent order - Home win, Draw, Away win. This makes the table and plot easier to read.
 ```{r}
 matches <- premier_league |>          filter(!is.na(home_goals),!is.na(away_goals)) |>
 mutate(result = case_when(
@@ -52,13 +57,15 @@ home_goals < away_goals ~ "Away Win"),
 result = factor(result,
 levels = c("Home Win", "Draw","Away Win")),
 total_goals = home_goals + away_goals)
-```
-# descirbe how many matches remain after preparing the data 
-```{r}
+# describe how many matches remain after preparing the data 
 matches |> summarise(matches_analysed = n(), first_season = min(season), last_season = max(season))
 ```
-# stage 4: **Modelling and analysis**
-## This project uses a more descriptive approach than a predictive model, we will analyse by calulating the number of home + away wins and then draws in a season and divide each count by the number of matches
+Filtering and creating new variables is vastly preferrable to manually editing the CSV as the steps are visible in the code and will be repeated each time the report is renderred. 
+# **4. Modelling and analysis**
+## **Method**
+This project uses a more descriptive approach than a predictive model as the question asks how often each result occurred and whether the gome win rate changed per season. Percentages and counts give direct facts and are easier to explain than that of a more complex model.
+
+We will analyse by calculating the number of home + away wins and then draws in a season and divide each count by the number of matches with a known full time result.Percentages make it easier to compare as figures are expressed through the same scale.
 ```{r}
 #| label: calculate season results
 season_results <- matches |>
@@ -68,20 +75,29 @@ season_results <- matches |>
   mutate(season_total = sum(matches), percentage =  100*matches/season_total) |>
   ungroup()
 season_results
-```
 ## *overall results*
-```{r}
 #| label: calculate overall results
 overall_results <- matches |> 
   count(result, name = "matches") |>
   mutate(percentage = 100*matches/sum(matches))
 overall_results
 ```
-**Across the 3800 League matches in this dataset, the home team won 1696 matches (44.6%) whilst the away team won 1221 (32.1%) **
-##Now, did the home win rate change by season?
+**Across the 3800 League matches in this dataset, the home team won 1696 matches (44.6%) whilst the away team won 1221 (32.1%) with 883 Draws (23.2%). Percentages are rounded to 1 decimal place.These overall figures suggest gome wins were more common over this period, however this alone does not tell us why there is a pattern**
+## So, did the home win rate change by season?
 ```{r}
-
-
+#| Label: plot result percentages
+ggplot(season_results, aes(x = season, y = percentage, group = result, colour = result)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  labs(title = "Premier League match results per season",
+       subtitle = "Each percentage is found only from matches with full time scores",
+       x = "Season",
+       y = "Matches in result category (%)",
+       colour = "Match result",
+       caption = "Source: football_results_2016_2026.csv dataset") +
+  theme_minimal() +
+  theme( axis.text.x = element_text(angle = 45, hjust = 1))
 ```
+This line chart compares each percentage for not just home wins, but draws and away wins across these seasons. A line chart is most appropraite because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.
 
-
+Our home win rate was not identical every season. For e
