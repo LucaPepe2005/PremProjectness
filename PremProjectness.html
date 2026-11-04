@@ -111,10 +111,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<section id="business-understanding" class="level1">
+<h1><strong>1. Business Understanding</strong></h1>
+<section id="question" class="level2">
+<h2 class="anchored" data-anchor-id="question"><strong>Question:</strong></h2>
+<p><em>Across the English Premier League between the seasons 2016-17 to 2025-26, how frequently did the home team win, draw, or lose, and how did the home win rate change over time?</em> This is a focused investigation into one league, time period, and outcome: A specific match result. Stakeholders such as the football club, a league analyst, Bookmaker or even a supporter may find this useful as to understanding what they can expect from whether playing at home increases their likelihood of winning the game.</p>
+<p>For this report particularly, “Home advantage” is evalutated using the proportion of matches won by a premier league team on a season by season basis. This is a simple measurement which should be easily interpretted. It does not prove that playing at home is the cause for the team playing better, and the limitations of this question such as other factors like individual team strength, injuries, stadium size, fan culture will be evaluated to later in the project.</p>
+<p>A successful analysis will accurately find the proportions per season, visualise and handle any differences, and then explain any improvements or limitations of the evidence. # <strong>2. Data Understanding</strong> *This dataset contains football records from many different leagues and countries. It contains the following columns: Season, country, league, match, date, home and away teams, full time + half time goals for each side and a status field.</p>
+<p>Our analysis will only include rows where <code>country</code> is England and <code>League</code> is the Premier League. Our data covers 10 seasons from 2016 to 2026, each season containing 380 league matches, therefore 3800 matches total.</p>
+<p>To determine a match result, we only need the full time home and away goals as this is a focused question only requiring whoever scores more goals than the other team.</p>
+<p>Potential issues that will need to be filtered and cleaned include missing scores, incomplete records or matches which have been cancelled. Prior to any calculations, our code will check for this availabilty. Relying on the PRemier league subset can be useful, but it is important to bare in mind it does not guarantee every other field is error free.*</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># stage 2: Data Understanding</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>
 Attaching package: 'dplyr'</code></pre>
@@ -131,11 +139,10 @@ Attaching package: 'dplyr'</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>football <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"football_results_2016_2026.csv"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>football <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"football_results_2016_2026.csv"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># check structure and columns before analysis</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">#check structure and columns before analysis</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(football)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(football)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code> [1] "season"        "country"       "league"        "tier"         
  [5] "stage"         "round"         "date"          "kickoff"      
@@ -159,26 +166,28 @@ Attaching package: 'dplyr'</code></pre>
 <pre><code>  total_rows missing_home_goals missing_away_goals
 1       3800                  0                  0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Stage 3: data preperation</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> premier_league <span class="sc">|&gt;</span>          <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(home_goals),<span class="sc">!</span><span class="fu">is.na</span>(away_goals)) <span class="sc">|&gt;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(<span class="at">result =</span> <span class="fu">case_when</span>(</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>home_goals <span class="sc">&gt;</span> away_goals <span class="sc">~</span> <span class="st">"Home Win"</span>,</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>home_goals <span class="sc">==</span> away_goals <span class="sc">~</span> <span class="st">"Draw"</span>,</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>home_goals <span class="sc">&lt;</span> away_goals <span class="sc">~</span> <span class="st">"Away Win"</span>),</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="at">result =</span> <span class="fu">factor</span>(result,</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Home Win"</span>, <span class="st">"Draw"</span>,<span class="st">"Away Win"</span>)),</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="at">total_goals =</span> home_goals <span class="sc">+</span> away_goals)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">#descirbe how many matches remain after preparing the data </span></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>matches <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">matches_analysed =</span> <span class="fu">n</span>(), <span class="at">first_season =</span> <span class="fu">min</span>(season), <span class="at">last_season =</span> <span class="fu">max</span>(season))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Our dataset is observational, meaning it records matches which took place rather than results from a specific controlled experiment, therefore, whilst the analysis can effectively describe patterns in reseults, we cannot isolate the effect of playing at home exactly. # <strong>3. Data Preparation</strong> Our original dataset has multiple different leagues, and so our first step will be to filter just the EPL, preventing matches we are not interested in affecting our results.</p>
+<p>Now, rows without full time home or away scores are also exluded. Without either of these, it is not possible to accurately classify a match result. Our code then creates a <code>Result</code> Variable by comparing the two scores and a <code>total_goals</code> variable as a simple check into the score data.</p>
+<p>The result categories are kept in a consistent order - Home win, Draw, Away win. This makes the table and plot easier to read.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>matches <span class="ot">&lt;-</span> premier_league <span class="sc">|&gt;</span>          <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(home_goals),<span class="sc">!</span><span class="fu">is.na</span>(away_goals)) <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(<span class="at">result =</span> <span class="fu">case_when</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>home_goals <span class="sc">&gt;</span> away_goals <span class="sc">~</span> <span class="st">"Home Win"</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>home_goals <span class="sc">==</span> away_goals <span class="sc">~</span> <span class="st">"Draw"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>home_goals <span class="sc">&lt;</span> away_goals <span class="sc">~</span> <span class="st">"Away Win"</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="at">result =</span> <span class="fu">factor</span>(result,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Home Win"</span>, <span class="st">"Draw"</span>,<span class="st">"Away Win"</span>)),</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="at">total_goals =</span> home_goals <span class="sc">+</span> away_goals)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># describe how many matches remain after preparing the data </span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>matches <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">matches_analysed =</span> <span class="fu">n</span>(), <span class="at">first_season =</span> <span class="fu">min</span>(season), <span class="at">last_season =</span> <span class="fu">max</span>(season))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  matches_analysed first_season last_season
 1             3800      2016-17     2025-26</code></pre>
 </div>
 </div>
-<section id="stage-4-modelling-and-analysis" class="level1">
-<h1>stage 4: <strong>Modelling and analysis</strong></h1>
-<p>##This project uses a more descriptive approach than a predictive model, we will analyse by calulating the number of home + away wins and then draws in a season and divide each count by the number of matches</p>
+<p>Filtering and creating new variables is vastly preferrable to manually editing the CSV as the steps are visible in the code and will be repeated each time the report is renderred. # <strong>4. Modelling and analysis</strong> ## <strong>Method</strong> This project uses a more descriptive approach than a predictive model as the question asks how often each result occurred and whether the gome win rate changed per season. Percentages and counts give direct facts and are easier to explain than that of a more complex model.</p>
+<p>We will analyse by calculating the number of home + away wins and then draws in a season and divide each count by the number of matches with a known full time result.Percentages make it easier to compare as figures are expressed through the same scale.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>season_results <span class="ot">&lt;-</span> matches <span class="sc">|&gt;</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(season, result) <span class="sc">|&gt;</span></span>
@@ -203,14 +212,12 @@ Attaching package: 'dplyr'</code></pre>
 10 2019-20 Home Win     172          380       45.3
 # ℹ 20 more rows</code></pre>
 </div>
-</div>
-<section id="overall-results" class="level2">
-<h2 class="anchored" data-anchor-id="overall-results"><em>overall results</em></h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>overall_results <span class="ot">&lt;-</span> matches <span class="sc">|&gt;</span> </span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(result, <span class="at">name =</span> <span class="st">"matches"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percentage =</span> <span class="dv">100</span><span class="sc">*</span>matches<span class="sc">/</span><span class="fu">sum</span>(matches))</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>overall_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="do">## *overall results*</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: calculate overall results</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>overall_results <span class="ot">&lt;-</span> matches <span class="sc">|&gt;</span> </span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(result, <span class="at">name =</span> <span class="st">"matches"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percentage =</span> <span class="dv">100</span><span class="sc">*</span>matches<span class="sc">/</span><span class="fu">sum</span>(matches))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>overall_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>    result matches percentage
 1 Home Win    1696   44.63158
@@ -218,7 +225,41 @@ Attaching package: 'dplyr'</code></pre>
 3 Away Win    1221   32.13158</code></pre>
 </div>
 </div>
+<p><strong>Across the 3800 League matches in this dataset, the home team won 1696 matches (44.6%) whilst the away team won 1221 (32.1%) with 883 Draws (23.2%). Percentages are rounded to 1 decimal place.These overall figures suggest gome wins were more common over this period, however this alone does not tell us why there is a pattern</strong> ## So, did the home win rate change by season?</p>
+<div class="cell" data-label="plot result percentages">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(season_results, <span class="fu">aes</span>(<span class="at">x =</span> season, <span class="at">y =</span> percentage, <span class="at">group =</span> result, <span class="at">colour =</span> result)) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Premier League match results per season"</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Each percentage is found only from matches with full time scores"</span>,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Season"</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Matches in result category (%)"</span>,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="st">"Match result"</span>,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"Source: football_results_2016_2026.csv dataset"</span>) <span class="sc">+</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>( <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">45</span>, <span class="at">hjust =</span> <span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="PremProjectness_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This line chart compares each percentage for not just home wins, but draws and away wins across these seasons. A line chart is most appropraite because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.</p>
+<p>Our home win rate was not identical every season. For example, we can see it goes from 49.2% in 2016-17 to 37.9% in 2020-21, then rises again to 48.4% in 2022-23. Then it was 42.6% in 2025-26. This level of variation suggests home win rates fluctuated rather than any steady pattern.</p>
+<p>The plot describes these changes, but still does not establish its causes. We would need further information. # <strong>5. Evaluation</strong> ## <strong>Answer to our research question</strong> We have found that home teams won 44.6% of the 3800 EPL matches, with 32.1% away wins and 23.2% draws. Therefore, home wins were significantly more common in the period we analysed.</p>
+<p>The gome win percentage showed vast fluctuations, between its peak of 49.2% (2016-17) and lowest point of 37.9% (2020-21) among the seasons examined. This shows that the overall pattern did not remain constant. ## <strong>Limitations and Reliability</strong> Our analysis has several good strengths: it uses a clearly defined league and time period, checks for missing information, calculates percentages consistently and uses a relevant plot to directly answer question. Our calculations are performed on the quarto document, so the plots and tables can be regenrated rather than manually copied.</p>
+<p>However, there are also some limitations: - Limited explanatory variables, we do not have data on injuries, red cards, travel, fixture congestion, stadium size or any other possible factors - Season to season variation, differences in seasons may reflect several changing factors, for example, our lowest point for home win rate came in 2020-21, which was at the peak of a global pandemic and so teams were playing without fans in the stadium - No adjustment to team strength, stronger teams will tend to win more regardless of whether they play home or away - Descriptive approach, our analysis shows a link between venue and match result, it does not prove what caused the result. - one competition, results in the EPL may not be aligned with other leagues</p>
+<p>An alternative approach could be to analyse goal difference or even fit a statistical model including further factors (like team strength or stadium size), however this approach would require a more detailed analysis and perhaps more assumptions. For this project, our calculations provide a clear enough answer.</p>
 </section>
+</section>
+<section id="deployment-and-communication" class="level1">
+<h1><strong>6. Deployment and Communication</strong></h1>
+<p>Our main find for general stakeholders is that <em>home teams won more frequently in the EPL across the ten seasons, however there was no consistent trend in how the home win rate changed</em></p>
+<p>The line chart is our main indicator as it allows an easily interpretable viewing of our three result categories over time. Counts and percentages are included to add depth.</p>
+<p>We have performed this analysis using a quarto document with data stored in the projects <code>data</code> folder along with several git hub commits. The project can be reproduced as the user can render it again in RStudio, and with a few small tweaks it could be altered to perform a similar analysis on a different league in the data set.</p>
+<p>The project covers one cycle of CRISP-DM, and if the analysis were extended, our next cycle could refine the question to examine other context and factors to evauluate whether a more detailed model would provide more utility.</p>
 </section>
 
 </main>

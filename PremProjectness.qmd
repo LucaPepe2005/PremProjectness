@@ -100,4 +100,31 @@ ggplot(season_results, aes(x = season, y = percentage, group = result, colour = 
 ```
 This line chart compares each percentage for not just home wins, but draws and away wins across these seasons. A line chart is most appropraite because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.
 
-Our home win rate was not identical every season. For e
+Our home win rate was not identical every season. For example, we can see it goes from 49.2% in 2016-17 to 37.9% in 2020-21, then rises again to 48.4% in 2022-23. Then it was 42.6% in 2025-26. This level of variation suggests home win rates fluctuated rather than any steady pattern. 
+
+The plot describes these changes, but still does not establish its causes. We would need further information.
+# **5. Evaluation**
+## **Answer to our research question**
+We have found that home teams won 44.6% of the 3800 EPL matches, with 32.1% away wins and 23.2% draws. Therefore, home wins were significantly more common in the period we analysed.
+
+The gome win percentage showed vast fluctuations, between its peak of 49.2% (2016-17) and lowest point of 37.9% (2020-21) among the seasons examined. This shows that the overall pattern did not remain constant.
+## **Limitations and Reliability**
+Our analysis has several good strengths: it uses a clearly defined league and time period, checks for missing information, calculates percentages consistently and uses a relevant plot to directly answer question. Our calculations are performed on the quarto document, so the plots and tables can be regenrated rather than manually copied.
+
+However, there are also some limitations:
+- Limited explanatory variables, we do not have data on injuries, red cards, travel, fixture congestion, stadium size or any other possible factors
+- Season to season variation, differences in seasons may reflect several changing factors, for example, our lowest point for home win rate came in 2020-21, which was at the peak of a global pandemic and so teams were playing without fans in the stadium
+- No adjustment to team strength, stronger teams will tend to win more regardless of whether they play home or away
+- Descriptive approach, our analysis shows a link between venue and match result, it does not prove what caused the result.
+- one competition, results in the EPL may not be aligned with other leagues
+
+An alternative approach could be to analyse goal difference or even fit a statistical model including further factors (like team strength or stadium size), however this approach would require a more detailed analysis and perhaps more assumptions. For this project, our calculations provide a clear enough answer.
+
+# **6. Deployment and Communication**
+Our main find for general stakeholders is that *home teams won more frequently in the EPL across the ten seasons, however there was no consistent trend in how the home win rate changed*
+
+The line chart is our main indicator as it allows an easily interpretable viewing of our three result categories over time. Counts and percentages are included to add depth.
+
+We have performed this analysis using a quarto document with data stored in the projects `data` folder along with several git hub commits. The project can be reproduced as the user can render it again in RStudio, and with a few small tweaks it could be altered to perform a similar analysis on a different league in the data set. 
+
+The project covers one cycle of CRISP-DM, and if the analysis were extended, our next cycle could refine the question to examine other context and factors to evauluate whether a more detailed model would provide more utility.
