@@ -4,51 +4,82 @@ title: "Home Advantage in the Premier League 2016-17 to 2025-26"
 author: "Luca Pepe"
 format: html
 ---
+
 # **1. Business Understanding**
-## **Question:**  
+
+## **Question:**
+
 *Across the English Premier League between the seasons 2016-17 to 2025-26, how frequently did the home team win, draw, or lose, and how did the home win rate change over time?*
-This is a focused investigation into one league, time period, and outcome: A specific match result. Stakeholders such as the football club, a league analyst, Bookmaker or even a supporter may find this useful as to understanding what they can expect from whether playing at home increases their likelihood of winning the game.
 
-For this report particularly, "Home advantage" is evalutated using the proportion of matches won by a premier league team on a season by season basis. This is a simple measurement which should be easily interpretted. It does not prove that playing at home is the cause for the team playing better, and the limitations of this question such as other factors like individual team strength, injuries, stadium size, fan culture will be evaluated to later in the project.
+This report will produce a focused analysis into a singular league, time period and outcome. “Home advantage” is evaluated by using the percentage of matches won by premier league teams on a season by season basis. This simple metric will be displayed through plots and tables and should be easy to interpret, however It does not prove that playing at home is the cause for the team playing better, and the limitations of this question (e.g individual team strength,stadium size, fan culture) will be evaluated later in the project.
 
-A successful analysis will accurately find the proportions per season, visualise and handle any differences, and then explain any improvements or limitations of the evidence.
+Whilst there are a great deal of stakeholders who may find utility in this report (Bookmakers, supporters, even the club itself!) our primary stakeholder should be a football performance analyst, as it could help create a good foundation for a historical baseline of what can be expected from game to game and season to season, as a kind of historical benchmark.
+
+A successful analysis will accurately find and visualise the proportions per season, taking into account any checks and changes to the data itself before evaluating its own utility and limitations.
+
 # **2. Data Understanding**
-*This dataset contains football records from many different leagues and countries. It contains the following columns: Season, country, league, match, date, home and away teams, full time + half time goals for each side and a status field.
 
-Our analysis will only include rows where `country` is England and `League` is the Premier League. Our data covers 10 seasons from 2016 to 2026, each season containing 380 league matches, therefore 3800 matches total.
+This dataset contains football records from multiple different leagues and countries. It contains the following columns: Season, country, league, match, date, home and away teams, full time + half time goals for each side and a status field.
 
-To determine a match result, we only need the full time home and away goals as this is a focused question only requiring whoever scores more goals than the other team.
+Our analysis will only focus on evidence based off the `England` and `Premier League` rows, spanning across 10 seasons. It is important to recognise that trends in this division may not match other countries and leagues. There should be 3800 matches in total across this, and so we should perform relevant checks into this in the next stage. When cleaning the data, we must account for any missing scores and incomplete records, especially using the `goals` and `status` columns. Our code will check this.
 
-Potential issues that will need to be filtered and cleaned include missing scores, incomplete records or matches which have been cancelled. Prior to any calculations, our code will check for this availabilty. Relying on the PRemier league subset can be useful, but it is important to bare in mind it does not guarantee every other field is error free.*
+We will only require full time home and away goals as we are only interested in the result. 
+
 ```{r}
-
+#| message: false
 library(dplyr)
 library(ggplot2)
 
-football <- read.csv("football_results_2016_2026.csv")
+football <- read.csv("data/football_results_2016_2026.csv")
+```
+
+```{r}
 # check structure and columns before analysis
 
 names(football)
+#check dimensions of the dataset
 dim(football)
-
+#check how many records belong to each country
+football |>
+  count(country, sort = TRUE)
+#filter the data to only the english premier league
 premier_league <- football |> 
 filter(country == "England", league == "Premier League")
+
+#check number of matches in a premier league season
+premier_league |>
+  count(season)
 
 #check for missing FT scores
 premier_league |>
 summarise(total_rows = n(),
 missing_home_goals = sum(is.na(home_goals)),
-missing_away_goals = sum(is.na(away_goals))
+missing_away_goals = sum(is.na(away_goals)),
+missing_seasons = sum(is.na(season))
 )
+#investigate match status
+premier_league |>
+  count(status, sort = TRUE)
+
+#check for duplicate values
+premier_league |>
+  count(season, date, home_team, away_team) |>
+  filter(n>1)
 ```
-Our dataset is observational, meaning it records matches which took place rather than results from a specific controlled experiment, therefore, whilst the analysis can effectively describe patterns in reseults, we cannot isolate the effect of playing at home exactly.
-#  **3. Data Preparation**
-Our original dataset has multiple different leagues, and so our first step will be to filter just the EPL, preventing matches we are not interested in affecting our results.
 
-Now, rows without full time home or away scores are also exluded. Without either of these, it is not possible to accurately classify a match result. Our code then creates a `Result` Variable by comparing the two scores and a `total_goals` variable as a simple check into the score data.
+Our dataset is observational, meaning it records matches which took place rather than results from a specific controlled experiment, therefore, whilst the analysis can effectively describe patterns in results, we cannot isolate the effect of playing at home exactly.
 
-The result categories are kept in a consistent order - Home win, Draw, Away win. This makes the table and plot easier to read.
+# **3. Data Preparation**
+
+As previously stated, our dataset contains a multitude of leagues, while we are only interested in one, and so our first step is to filter JUST the English Premier league, to keep our focus on the question accurately.
+
+Next, we check for rows without FT Home or Away scores and if we find any, we will exclude them. We then will create a results variable by comparing the two goals columns and classifying the FT result. We keep the order consistent (“Home win”, “Draw”, “Away win”) to make tables and plots easier to read. 
+
+Other checks we will perform include that every match has a result, and then taking a count of how many matches remain after performing these relevant checks. 
+
+
 ```{r}
+#remove matches without full time scores as their final result cannot be determined
 matches <- premier_league |>          filter(!is.na(home_goals),!is.na(away_goals)) |>
 mutate(result = case_when(
 home_goals > away_goals ~ "Home Win",
@@ -57,17 +88,27 @@ home_goals < away_goals ~ "Away Win"),
 result = factor(result,
 levels = c("Home Win", "Draw","Away Win")),
 total_goals = home_goals + away_goals)
-# describe how many matches remain after preparing the data 
+# describe how many matches remain after cleaning/preparing the data 
 matches |> summarise(matches_analysed = n(), first_season = min(season), last_season = max(season))
-```
-Filtering and creating new variables is vastly preferrable to manually editing the CSV as the steps are visible in the code and will be repeated each time the report is renderred. 
-# **4. Modelling and analysis**
-## **Method**
-This project uses a more descriptive approach than a predictive model as the question asks how often each result occurred and whether the gome win rate changed per season. Percentages and counts give direct facts and are easier to explain than that of a more complex model.
 
-We will analyse by calculating the number of home + away wins and then draws in a season and divide each count by the number of matches with a known full time result.Percentages make it easier to compare as figures are expressed through the same scale.
+#check that every match has been assigned a result
+matches |>
+  count(result)
+```
+
+Filtering and creating new variables is vastly preferrable to manually editing the CSV as the steps are visible in the code and will be repeated each time the report is renderred.
+
+# **4. Modelling and analysis**
+
+## **Method**
+
+We have approached this project using more of a descriptive rather than a predictive model as the question asks factually the frequency and variation in our Home wins, and so counts and percentages give far easier to explain and interpret evidence. Percentages in particular are a good fit as they are all on the same scale.
+
+We will analyse by calculating the number of home and away wins and then draws in a season and divide each count by the number of matches with a known full time result.
+
 ```{r}
-#| label: calculate season results
+# calculate the number and percentage of each match result within each EPL season
+
 season_results <- matches |>
   group_by(season, result) |>
   summarise(matches = n(), .groups = "drop") |>
@@ -75,56 +116,74 @@ season_results <- matches |>
   mutate(season_total = sum(matches), percentage =  100*matches/season_total) |>
   ungroup()
 season_results
-## *overall results*
-#| label: calculate overall results
+```
+
+### *overall results*
+
+```{r}
+
+# calculate overall match results over all seasons
 overall_results <- matches |> 
   count(result, name = "matches") |>
   mutate(percentage = 100*matches/sum(matches))
 overall_results
 ```
-**Across the 3800 League matches in this dataset, the home team won 1696 matches (44.6%) whilst the away team won 1221 (32.1%) with 883 Draws (23.2%). Percentages are rounded to 1 decimal place.These overall figures suggest gome wins were more common over this period, however this alone does not tell us why there is a pattern**
+
+*Across the 3800 League matches in this dataset, the home team won 1696 matches (44.6%) whilst the away team won 1221 (32.1%) with 883 Draws (23.2%). Percentages are rounded to 1 decimal place.These overall figures suggest home wins were more common over this period, however this alone does not tell us why there is a pattern*
+
 ## So, did the home win rate change by season?
+
 ```{r}
-#| Label: plot result percentages
+#| label: fig-season-results
+#| fig-cap: "Percentage (%) of EPL matches ending in each result per season"
+# plot result percentages
 ggplot(season_results, aes(x = season, y = percentage, group = result, colour = result)) +
   geom_line(linewidth = 0.8) +
   geom_point(size = 2) +
   labs(title = "Premier League match results per season",
-       subtitle = "Each percentage is found only from matches with full time scores",
+       subtitle = "Percentage of matches ending in each result",
        x = "Season",
-       y = "Matches in result category (%)",
+       y = "Matches (%)",
        colour = "Match result",
        caption = "Source: football_results_2016_2026.csv dataset") +
   theme_minimal() +
   theme( axis.text.x = element_text(angle = 45, hjust = 1))
 ```
-This line chart compares each percentage for not just home wins, but draws and away wins across these seasons. A line chart is most appropraite because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.
 
-Our home win rate was not identical every season. For example, we can see it goes from 49.2% in 2016-17 to 37.9% in 2020-21, then rises again to 48.4% in 2022-23. Then it was 42.6% in 2025-26. This level of variation suggests home win rates fluctuated rather than any steady pattern. 
+ @fig-season-results compares each percentage of matches per result across these seasons. A line chart is most appropriate because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.
 
-The plot describes these changes, but still does not establish its causes. We would need further information.
+Our home win rate was not identical every season. For example, we can see it goes from 49.2% in 2016-17 to 37.9% in 2020-21, then rises again to 48.4% in 2022-23. Then it was 42.6% in 2025-26. This level of variation suggests home win rates fluctuated rather than any steady pattern.
+
+The plot describes these changes, but still does not establish its causes. We would need further information as we are currently making several assumption which will be evaluated later in the report.
+
 # **5. Evaluation**
+
 ## **Answer to our research question**
-We have found that home teams won 44.6% of the 3800 EPL matches, with 32.1% away wins and 23.2% draws. Therefore, home wins were significantly more common in the period we analysed.
 
-The gome win percentage showed vast fluctuations, between its peak of 49.2% (2016-17) and lowest point of 37.9% (2020-21) among the seasons examined. This shows that the overall pattern did not remain constant.
+We have found that home teams won 44.6% of the 3800 EPL matches, with 32.1% away wins and 23.2% draws. Therefore, home wins were more common in the period we analysed.
+
+The home win percentage showed vast fluctuations, between its peak of 49.2% (2016-17) and lowest point of 37.9% (2020-21) among the seasons examined. This shows that the overall pattern did not remain constant.
+
 ## **Limitations and Reliability**
-Our analysis has several good strengths: it uses a clearly defined league and time period, checks for missing information, calculates percentages consistently and uses a relevant plot to directly answer question. Our calculations are performed on the quarto document, so the plots and tables can be regenrated rather than manually copied.
 
-However, there are also some limitations:
-- Limited explanatory variables, we do not have data on injuries, red cards, travel, fixture congestion, stadium size or any other possible factors
-- Season to season variation, differences in seasons may reflect several changing factors, for example, our lowest point for home win rate came in 2020-21, which was at the peak of a global pandemic and so teams were playing without fans in the stadium
-- No adjustment to team strength, stronger teams will tend to win more regardless of whether they play home or away
-- Descriptive approach, our analysis shows a link between venue and match result, it does not prove what caused the result.
-- one competition, results in the EPL may not be aligned with other leagues
+Our analysis has several good strengths: it uses a clearly defined league and time period, checks for missing information, calculates percentages consistently and uses a relevant plot to directly answer question. Our calculations are performed on the quarto document, so the plots and tables can be regenerated rather than manually copied.
+
+However, there are also some limitations: 
+- **Limited explanatory variables**
+we do not have data on injuries, red cards, travel, fixture congestion, stadium size or any other possible factors 
+- **season to season variation**
+differences in seasons may reflect several changing factors, for example, our lowest point for home win rate came in 2020-21, which was at the peak of a global pandemic and so teams were playing without fans in the stadium. However, in this dataset alone we dont have these numbers.
+- **No adjustment to team strength** stronger teams will tend to win more regardless of whether they play home or away - **Descriptive approach** our analysis shows a link between venue and match result, it does not prove what caused the result. - one competition, results in the EPL may not be aligned with other leagues
 
 An alternative approach could be to analyse goal difference or even fit a statistical model including further factors (like team strength or stadium size), however this approach would require a more detailed analysis and perhaps more assumptions. For this project, our calculations provide a clear enough answer.
 
 # **6. Deployment and Communication**
-Our main find for general stakeholders is that *home teams won more frequently in the EPL across the ten seasons, however there was no consistent trend in how the home win rate changed*
 
-The line chart is our main indicator as it allows an easily interpretable viewing of our three result categories over time. Counts and percentages are included to add depth.
+The primary practical value for an EPL performance analyst is that it establishes a historical benchmark which can be used in further investigations taking into account more factors. 44.6% of matches being won by the home side provides a league wide reference point about which seasonal and individual team performances should be considered. Furthermore, the fluctuations in this home win ratio allows analysts to identify trends outside the norm which should be investigated. For example, the 2020-21 low home win rate could motivate further investigation into factors such as reduced stadium capacity, team strength and fixture congestion and how these effects it. Whilst the report cannot establish the reasons for this difference, it certainly provides a useful foundation for more detailed analysis and leaves plenty room for improvement, However, the findings should be used as descriptive evidence rather than a basis for assuming that playing at home directly causes better results.
 
-We have performed this analysis using a quarto document with data stored in the projects `data` folder along with several git hub commits. The project can be reproduced as the user can render it again in RStudio, and with a few small tweaks it could be altered to perform a similar analysis on a different league in the data set. 
+Our main method of communicating our findings is by a relevant line chart (with ggplot2) along with additional numerical evidence to back this up. This is straightforward to understand all the data from our different match results across the ten seasons.
 
-The project covers one cycle of CRISP-DM, and if the analysis were extended, our next cycle could refine the question to examine other context and factors to evauluate whether a more detailed model would provide more utility.
+This project has been produced mainly through Quarto and RStudio, and the whole analysis has been contained within a single document. To help with reproducibility, the original dataset has been stored separately within the projects data folder, and a README file provides helpful information on the project contents, requirements and how to actually render it. Git has also been used to help display a history of changes, providing a record of the progression which is available to be reviewed if necessary. The use of Git and Quarto together makes the project easier to maintain and be reproduced.
+
+Now, this report covers one cycle of CRISP-DM, but if it were to be extended further, a more detailed analysis could include additional variables (team strength, stadium capacity) to find whether these can help explain the differences in seasonal home advantage. A more detailed predictive model could be considered to find relationships the descriptive analysis could not.
+
