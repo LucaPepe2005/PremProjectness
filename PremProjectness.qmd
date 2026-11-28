@@ -23,7 +23,7 @@ This dataset contains football records from multiple different leagues and count
 
 Our analysis will only focus on evidence based off the `England` and `Premier League` rows, spanning across 10 seasons. It is important to recognise that trends in this division may not match other countries and leagues. There should be 3800 matches in total across this, and so we should perform relevant checks into this in the next stage. When cleaning the data, we must account for any missing scores and incomplete records, especially using the `goals` and `status` columns. Our code will check this.
 
-We will only require full time home and away goals as we are only interested in the result. 
+We will only require full time home and away goals as we are only interested in the result.
 
 ```{r}
 #| message: false
@@ -73,10 +73,9 @@ Our dataset is observational, meaning it records matches which took place rather
 
 As previously stated, our dataset contains a multitude of leagues, while we are only interested in one, and so our first step is to filter JUST the English Premier league, to keep our focus on the question accurately.
 
-Next, we check for rows without FT Home or Away scores and if we find any, we will exclude them. We then will create a results variable by comparing the two goals columns and classifying the FT result. We keep the order consistent (“Home win”, “Draw”, “Away win”) to make tables and plots easier to read. 
+Next, we check for rows without FT Home or Away scores and if we find any, we will exclude them. We then will create a results variable by comparing the two goals columns and classifying the FT result. We keep the order consistent (“Home win”, “Draw”, “Away win”) to make tables and plots easier to read.
 
-Other checks we will perform include that every match has a result, and then taking a count of how many matches remain after performing these relevant checks. 
-
+Other checks we will perform include that every match has a result, and then taking a count of how many matches remain after performing these relevant checks.
 
 ```{r}
 #remove matches without full time scores as their final result cannot be determined
@@ -150,7 +149,7 @@ ggplot(season_results, aes(x = season, y = percentage, group = result, colour = 
   theme( axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
- @fig-season-results compares each percentage of matches per result across these seasons. A line chart is most appropriate because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.
+@fig-season-results compares each percentage of matches per result across these seasons. A line chart is most appropriate because the seasons follow a natural time order and our intent is to compare the change over time. Points mark each season while the colour distinguishes the categories.
 
 Our home win rate was not identical every season. For example, we can see it goes from 49.2% in 2016-17 to 37.9% in 2020-21, then rises again to 48.4% in 2022-23. Then it was 42.6% in 2025-26. This level of variation suggests home win rates fluctuated rather than any steady pattern.
 
@@ -168,12 +167,7 @@ The home win percentage showed vast fluctuations, between its peak of 49.2% (201
 
 Our analysis has several good strengths: it uses a clearly defined league and time period, checks for missing information, calculates percentages consistently and uses a relevant plot to directly answer question. Our calculations are performed on the quarto document, so the plots and tables can be regenerated rather than manually copied.
 
-However, there are also some limitations: 
-- **Limited explanatory variables**
-we do not have data on injuries, red cards, travel, fixture congestion, stadium size or any other possible factors 
-- **season to season variation**
-differences in seasons may reflect several changing factors, for example, our lowest point for home win rate came in 2020-21, which was at the peak of a global pandemic and so teams were playing without fans in the stadium. However, in this dataset alone we dont have these numbers.
-- **No adjustment to team strength** stronger teams will tend to win more regardless of whether they play home or away - **Descriptive approach** our analysis shows a link between venue and match result, it does not prove what caused the result. - one competition, results in the EPL may not be aligned with other leagues
+However, there are also some limitations: - **Limited explanatory variables** we do not have data on injuries, red cards, travel, fixture congestion, stadium size or any other possible factors - **season to season variation** differences in seasons may reflect several changing factors, for example, our lowest point for home win rate came in 2020-21, which was at the peak of a global pandemic and so teams were playing without fans in the stadium. However, in this dataset alone we dont have these numbers. - **No adjustment to team strength** stronger teams will tend to win more regardless of whether they play home or away - **Descriptive approach** our analysis shows a link between venue and match result, it does not prove what caused the result. - one competition, results in the EPL may not be aligned with other leagues
 
 An alternative approach could be to analyse goal difference or even fit a statistical model including further factors (like team strength or stadium size), however this approach would require a more detailed analysis and perhaps more assumptions. For this project, our calculations provide a clear enough answer.
 
@@ -186,4 +180,3 @@ Our main method of communicating our findings is by a relevant line chart (with 
 This project has been produced mainly through Quarto and RStudio, and the whole analysis has been contained within a single document. To help with reproducibility, the original dataset has been stored separately within the projects data folder, and a README file provides helpful information on the project contents, requirements and how to actually render it. Git has also been used to help display a history of changes, providing a record of the progression which is available to be reviewed if necessary. The use of Git and Quarto together makes the project easier to maintain and be reproduced.
 
 Now, this report covers one cycle of CRISP-DM, but if it were to be extended further, a more detailed analysis could include additional variables (team strength, stadium capacity) to find whether these can help explain the differences in seasonal home advantage. A more detailed predictive model could be considered to find relationships the descriptive analysis could not.
-

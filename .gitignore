@@ -1,7 +1,12 @@
+#Rstudio files
 .Rproj.user
 .Rhistory
 .RData
 .Ruserdata
 
+# Quarto temporary files
 /.quarto/
 **/*.quarto_ipynb
+
+#temporary cache files
+*_cache/
